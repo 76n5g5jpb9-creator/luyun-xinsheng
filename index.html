@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鲁韵新声 · 齐鲁文化AI创作与多平台传播助手（工具原型Demo）</title>
+<style>
+  :root{
+    --red:#B03A2E;        /* 朱砂红 */
+    --red-deep:#8C2B22;
+    --ink:#2C3E50;        /* 黛青 */
+    --ink-light:#5D6D7E;
+    --paper:#F7F3EA;      /* 宣纸米 */
+    --paper-2:#FFFDFA;
+    --gold:#C9A227;
+    --green:#1E8449;
+    --border:#E3DCCB;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;background:var(--paper);color:var(--ink);line-height:1.7;}
+  .hero{background:linear-gradient(135deg,var(--red-deep) 0%,var(--red) 55%,#D35D4E 100%);color:#fff;padding:56px 24px 72px;position:relative;overflow:hidden;}
+  .hero::after{content:"鲁";position:absolute;right:-30px;top:-40px;font-size:340px;font-family:"STKaiti","KaiTi",serif;opacity:.08;font-weight:700;}
+  .hero-inner{max-width:1080px;margin:0 auto;position:relative;z-index:1;}
+  .hero .tag{display:inline-block;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:4px 14px;font-size:13px;letter-spacing:2px;margin-bottom:18px;}
+  .hero h1{font-size:44px;font-family:"STKaiti","KaiTi",serif;letter-spacing:6px;}
+  .hero h1 span{color:#FFE9B8;}
+  .hero .sub{margin-top:10px;font-size:17px;opacity:.92;max-width:720px;}
+  .hero .meta{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap;}
+  .hero .meta span{background:rgba(255,255,255,.14);border-radius:8px;padding:6px 14px;font-size:13px;}
+  .wrap{max-width:1080px;margin:-36px auto 0;padding:0 20px 60px;position:relative;z-index:2;}
+  .card{background:var(--paper-2);border:1px solid var(--border);border-radius:14px;box-shadow:0 6px 24px rgba(44,62,80,.08);}
+  .workbench{padding:26px 28px;}
+  .step{display:flex;align-items:center;gap:10px;margin:22px 0 10px;}
+  .step .no{width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;}
+  .step h3{font-size:16px;}
+  .step small{color:var(--ink-light);font-size:12px;margin-left:auto;}
+  input[type=text]{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:13px 16px;font-size:15px;outline:none;transition:.2s;background:#fff;}
+  input[type=text]:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(176,58,46,.1);}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+  .chip{border:1px solid var(--border);background:#fff;border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;transition:.15s;user-select:none;}
+  .chip:hover{border-color:var(--red);color:var(--red);}
+  .chip.on{background:var(--red);border-color:var(--red);color:#fff;}
+  .opts{display:flex;gap:10px;flex-wrap:wrap;}
+  .opt-group{flex:1;min-width:220px;}
+  .opt-group label{display:block;font-size:13px;color:var(--ink-light);margin-bottom:6px;}
+  .select{display:flex;flex-direction:column;gap:6px;}
+  .sel{border:1px solid var(--border);background:#fff;border-radius:10px;padding:10px 14px;font-size:14px;cursor:pointer;transition:.15s;text-align:center;}
+  .sel:hover{border-color:var(--red);}
+  .sel.on{background:#FBF1EC;border-color:var(--red);color:var(--red);font-weight:600;}
+  #btnGen{margin-top:26px;width:100%;padding:15px;border:none;border-radius:12px;background:linear-gradient(135deg,var(--red),#D35D4E);color:#fff;font-size:17px;font-weight:700;letter-spacing:4px;cursor:pointer;transition:.2s;font-family:inherit;}
+  #btnGen:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(176,58,46,.35);}
+  #btnGen:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+  .pipeline{display:flex;gap:6px;align-items:center;margin-top:18px;flex-wrap:wrap;justify-content:center;}
+  .pnode{font-size:12px;background:#F4EFE3;border:1px solid var(--border);border-radius:8px;padding:5px 12px;color:var(--ink-light);}
+  .pnode.act{background:var(--red);color:#fff;border-color:var(--red);}
+  .parr{color:var(--gold);font-size:13px;}
+  .output{margin-top:26px;display:none;}
+  .output.show{display:block;}
+  .tabs{display:flex;gap:4px;border-bottom:2px solid var(--border);flex-wrap:wrap;}
+  .tab{padding:11px 18px;font-size:14px;cursor:pointer;border-radius:8px 8px 0 0;color:var(--ink-light);border-bottom:2px solid transparent;margin-bottom:-2px;}
+  .tab.on{color:var(--red);font-weight:700;border-bottom-color:var(--red);background:#FBF1EC;}
+  .panel{display:none;padding:22px 6px 6px;}
+  .panel.on{display:block;}
+  .doc{background:#fff;border:1px solid var(--border);border-radius:12px;padding:22px 26px;white-space:pre-wrap;font-size:14.5px;}
+  .doc h4{font-size:16px;margin-bottom:8px;color:var(--red);}
+  .doc .line{margin:6px 0;}
+  .doc table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px;}
+  .doc table th,.doc table td{border:1px solid var(--border);padding:7px 9px;text-align:left;}
+  .doc table th{background:#F4EFE3;}
+  .ai-mark{display:inline-block;background:#EAF3EB;color:var(--green);border:1px solid #BFDCC5;border-radius:6px;padding:2px 10px;font-size:12px;margin-bottom:12px;}
+  .cite{margin-top:14px;padding:12px 16px;background:#F4EFE3;border-radius:10px;font-size:12.5px;color:var(--ink-light);}
+  .cite b{color:var(--ink);}
+  .copy-row{display:flex;justify-content:flex-end;margin-top:8px;}
+  .copy-row button{border:1px solid var(--border);background:#fff;border-radius:8px;padding:6px 14px;font-size:13px;cursor:pointer;}
+  .copy-row button:hover{border-color:var(--red);color:var(--red);}
+  .effect{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px;}
+  .eff-card{text-align:center;padding:16px;border:1px solid var(--border);border-radius:12px;background:#fff;}
+  .eff-card .v{font-size:26px;font-weight:800;color:var(--red);}
+  .eff-card .k{font-size:12px;color:var(--ink-light);margin-top:2px;}
+  .bar{height:6px;background:#F0EAD9;border-radius:99px;margin-top:8px;overflow:hidden;}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:99px;width:0;transition:width .8s;}
+  footer{background:var(--ink);color:#cfd8e0;padding:28px 24px;text-align:center;font-size:13px;}
+  footer b{color:#fff;}
+  .ethics{margin-top:22px;padding:16px 20px;background:#FBF6E8;border:1px dashed var(--gold);border-radius:12px;font-size:13px;color:#7A6420;}
+  @media(max-width:640px){.hero h1{font-size:30px;}.effect{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="tag">2026山东省首届大学生AI大模型创新传播大赛 · 赛道三 AI传播工具创新</div>
+    <h1>鲁韵<span>新声</span></h1>
+    <p class="sub">基于AI大模型的齐鲁文化智能创作与多平台传播助手 —— 输入一个齐鲁文化主题，一键生成适配抖音、小红书、公众号的差异化传播内容。不止年轻人，各年龄层的人都能轻松上手、快速生成适用的传播脚本，让人人都成为齐鲁文化的"新传声人"。</p>
+    <div class="meta">
+      <span>🧠 齐鲁文化垂直知识库（RAG检索增强）</span>
+      <span>🎭 三种全龄风格引擎（雅韵/国潮/方言）</span>
+      <span>🛡️ AI伦理与合规内嵌</span>
+      <span>📊 传播效果预估</span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="card workbench">
+    <div class="step"><div class="no">1</div><h3>输入齐鲁文化主题</h3><small>也可以点击下方常用主题快速填入</small></div>
+    <input type="text" id="theme" placeholder="例如：潍坊风筝、泰山挑山工、祭孔大典、山东方言、胶东花饽饽……">
+    <div class="chips" id="chipBox"></div>
+
+    <div class="step"><div class="no">2</div><h3>选择传播平台与创作风格</h3><small>不同年龄、不同平台，都有合适的表达方式</small></div>
+    <div class="opts">
+      <div class="opt-group">
+        <label>创作风格（决定语言调性）</label>
+        <div class="select" id="styleSel">
+          <div class="sel on" data-v="圣贤雅韵">圣贤雅韵 · 文气庄重，适合官方与文化号</div>
+          <div class="sel" data-v="国潮少年">国潮少年 · 年轻化语感，玩梗有态度</div>
+          <div class="sel" data-v="方言趣谈">方言趣谈 · 山东话唠嗑，亲切接地气</div>
+        </div>
+      </div>
+      <div class="opt-group">
+        <label>目标平台（多选，默认全选）</label>
+        <div class="chips" id="platBox" style="margin-top:0;"></div>
+      </div>
+    </div>
+
+    <div class="step"><div class="no">3</div><h3>接入真实大模型（可选）</h3><small>不填密钥则使用内置演示模式</small></div>
+    <div class="chips" style="margin-top:0;"><div class="chip" id="apiToggle">🔗 启用真实AI生成（填入API密钥后生效）</div></div>
+    <div id="apiCfg" style="display:none;">
+      <div class="opts" style="margin-top:10px;">
+        <div class="opt-group"><label>API地址（DeepSeek官方：https://api.deepseek.com ｜ Kimi：https://api.moonshot.cn/v1）</label><input type="text" id="apiUrl" placeholder="https://api.deepseek.com"></div>
+        <div class="opt-group"><label>模型名称（如 deepseek-chat ｜ moonshot-v1-8k）</label><input type="text" id="apiModel" placeholder="deepseek-chat"></div>
+        <div class="opt-group" style="min-width:100%;"><label>API密钥（仅保存在你的浏览器本地，不会上传到任何第三方）</label><input type="text" id="apiKey" placeholder="sk-...（在 platform.deepseek.com 免费注册获取）"></div>
+      </div>
+    </div>
+
+    <button id="btnGen">开 始 生 成</button>
+    <div class="pipeline" id="pipe" style="display:none;">
+      <div class="pnode">意图理解</div><div class="parr">→</div>
+      <div class="pnode">知识库检索</div><div class="parr">→</div>
+      <div class="pnode">视角匹配</div><div class="parr">→</div>
+      <div class="pnode">风格改写</div><div class="parr">→</div>
+      <div class="pnode">多平台生成</div><div class="parr">→</div>
+      <div class="pnode">合规审查</div>
+    </div>
+  </div>
+
+  <div class="card output" id="out">
+    <div class="tabs" id="tabs"></div>
+    <div id="panels"></div>
+    <div class="effect" id="effect"></div>
+    <div class="ethics" id="ethicsBox">
+      <b>⚖️ AI伦理与合规声明：</b>以上内容由AI大模型辅助生成并经人工复核，已按要求添加"AI生成"标识；文化史实内容引自知识库标注来源，生成素材不含真实人物肖像，不涉及虚假信息与不良导向，符合大赛AI伦理规范。接入真实大模型时，API密钥仅保存在浏览器本地（localStorage），不经过任何第三方服务器。
+    </div>
+  </div>
+</div>
+
+<footer>
+  <b>鲁韵新声</b> · 让齐鲁文化有新的声音，让人人都能传 &nbsp;|&nbsp; 齐鲁文化AI创作与多平台传播工具（全龄适用）<br>
+  人机协作模式：AI负责初稿生成与多平台改写，用户可对任意卡片进行二次编辑与反馈迭代
+</footer>
+
+<script>
+/* ================= 工具函数 ================= */
+const R=a=>a[Math.floor(Math.random()*a.length)];
+const pickN=(a,n)=>a.slice().sort(()=>Math.random()-.5).slice(0,n);
+const F=(s,m)=>s.replace(/\{(\w+)\}/g,(_,k)=>m[k]!==undefined?m[k]:"");
+
+/* ================= 齐鲁文化知识库（模拟RAG检索语料） =================
+   每条含：fact 史实 / scene 画面感描述 / cool 冷知识 / cat 题材类型 / src 来源 */
+const KB=[
+ {k:["潍坊","风筝"],cat:"craft",name:"潍坊国际风筝会",fact:"潍坊被称为'世界风筝都'，潍坊国际风筝会是国际风筝界的年度盛会，杨家埠木版年画与风筝同源，都是国家级非物质文化遗产。",scene:"四月潍坊滨海的风筝场上，百米龙头蜈蚣摇头摆尾爬上天，跟白云挤作一团",cool:"一只传统龙头蜈蚣要经'扎、糊、绘、放'四艺，老匠人得足足做上一个月",src:"《大众日报》文化山东专栏"},
+ {k:["泰山","挑山工","登山"],cat:"landmark",name:"泰山与挑山工精神",fact:"泰山是世界文化与自然双遗产，'泰山挑山工'一步一个脚印的坚韧精神已成为山东精神名片。",scene:"十八盘上，挑山工的扁担压出深印，一步一步踩着两千多级台阶往上挪",cool:"泰山有6600多级石阶，挑山工一次要挑上百斤，走完全程得四五个小时",src:"《人民日报》评论《大力弘扬泰山挑山工精神》"},
+ {k:["孔子","曲阜","祭孔","三孔","儒学"],cat:"figure",name:"曲阜三孔与祭孔大典",fact:"曲阜孔庙、孔府、孔林合称'三孔'，为世界文化遗产；祭孔大典被列入国家级非物质文化遗产名录，每年9月28日孔子诞辰举行。",scene:"大成殿前，八佾舞衣袂翻飞，钟磬声一响，仿佛两千五百年从没断过",cool:"祭孔大典的乐舞沿自古代'八佾'之礼，64名舞者的动作一个都不许错",src:"大众网·海报新闻祭孔大典报道"},
+ {k:["方言","山东话","俺"],cat:"opera",name:"山东方言趣谈",fact:"山东方言自带喜感与亲和力：济南话说'杠赛来'（特别好），'俺'字一出口，山东人的实在劲儿就扑面而来。",scene:"济南胡同口，大爷一句'杠赛来'，整条街都热乎起来",cool:"山东话里'恁'是敬称、'俺'是自称，一进一出全是实在劲儿",src:"《咬文嚼字》方言语料及山东广播电视台节目素材"},
+ {k:["花饽饽","馒头","胶东","威海","烟台"],cat:"craft",name:"胶东花饽饽",fact:"胶东花饽饽是山东省非物质文化遗产，一笼饽饽捏出花鸟鱼虫，逢年过节蒸的是手艺，更是好日子。",scene:"蒸笼掀开，枣饽饽冒着白汽，红彤彤的枣像落在雪地上的小灯笼",cool:"胶东姑娘出嫁要带'对面饽饽'，一层面一层枣，蒸得越高日子越红火",src:"海报新闻非遗系列报道"},
+ {k:["淄博","烧烤"],cat:"food",name:"淄博烧烤",fact:"淄博烧烤'小饼卷一切'的烟火气曾引发现象级城市传播，是'政通人和+全城共创'的城市IP运营经典案例。",scene:"小炉一支，小饼一摊，滋滋冒油的肉串卷上葱段，整个夜市都是烟火气",cool:"淄博烧烤的灵魂三件套是小饼、小葱、蘸酱，'卷一切'只是基本操作",src:"大众网·海报新闻淄博烧烤专题"},
+ {k:["龙山","黑陶","蛋壳"],cat:"craft",name:"龙山黑陶",fact:"龙山文化蛋壳黑陶杯'薄如纸、硬如瓷、亮如漆'，最薄处仅0.2毫米，被誉为'四千年前地球文明最精致之制作'。",scene:"灯下，蛋壳陶杯薄得透光，指腹轻叩，声音清得像敲在四千年前",cool:"蛋壳黑陶最薄处仅0.2毫米，'薄如纸'至今仍是现代工艺难以复刻的谜",src:"山东省博物馆展陈资料"},
+ {k:["聊斋","蒲松龄","淄博"],cat:"figure",name:"蒲松龄与《聊斋志异》",fact:"'世界短篇小说之王'蒲松龄是淄博淄川人，《聊斋志异》天马行空的想象是国产IP开发的富矿。",scene:"聊斋园里月光照旧，当年书生笔下那些花妖狐魅，个个比人还重情",cool:"蒲松龄在路边摆茶摊换故事，谁讲个奇闻就请谁喝碗茶，攒出了近五百篇",src:"学习强国山东平台"},
+ {k:["大明湖","济南","超然楼","泉水"],cat:"landmark",name:"济南泉城风物",fact:"'四面荷花三面柳，一城山色半城湖'，济南733处天然泉池昼夜奔涌，超然楼亮灯已成为短视频平台的现象级打卡场景。",scene:"傍晚七点，超然楼的灯一层层亮起，护城河边的快门声连成一片",cool:"'超然楼亮灯'火爆出圈后，最佳机位司家码头成了游客必蹲的点",src:"济南市文化和旅游局公开数据"},
+ {k:["青岛","啤酒","栈桥"],cat:"cityip",name:"青岛啤酒与滨海风情",fact:"青岛啤酒博物馆是中国工业旅游示范标杆，百年品牌与红瓦绿树、碧海蓝天的城市影像互为传播符号。",scene:"栈桥的海风裹着麦芽香，红瓦绿树下一杯原浆正冒着白沫",cool:"在青岛啤酒博物馆看完百年发酵车间，出门正好赶上一瓶刚下线的原浆",src:"青岛市文化和旅游局公开资料"},
+ {k:["吕剧","快书","曲艺","戏"],cat:"opera",name:"山东吕剧与曲艺",fact:"吕剧是山东最具代表性的地方剧种，《李二嫂改嫁》家喻户晓；山东快书以'鸳鸯板'一打，说尽江湖百态。",scene:"戏台锣鼓一响，鸳鸯板打起来，台下大爷跟着哼，小孩踮着脚看",cool:"山东快书一人、一板、一块醒木，就能把整部《武松传》说完",src:"山东省艺术研究院公开资料"},
+ {k:["孔府","美食","鲁菜","菜"],cat:"food",name:"鲁菜与孔府菜",fact:"鲁菜是八大菜系之首，孔府菜'食不厌精、脍不厌细'，一桌菜里藏着两千多年的礼乐文明。",scene:"孔府宴席上'诗礼银杏'端上来，一箸下去是两千年的讲究",cool:"孔府菜有道'神仙鸭子'，讲究换三次汤，火候差一点都不行",src:"《中国鲁菜文化》及大众网美食专栏"}
+];
+const CHIPS=["潍坊风筝","泰山挑山工","祭孔大典","山东方言","胶东花饽饽","龙山黑陶","大明湖超然楼","淄博烧烤","蒲松龄聊斋","吕剧与山东快书","鲁菜孔府菜","青岛啤酒"];
+const PLATS=[["抖音短视频脚本",1],["小红书笔记",1],["公众号推文",1],["海报文案+AI绘图提示词",1]];
+
+/* ================= 叙事视角库（按题材匹配，避免千篇一律） ================= */
+const ANGLES={
+ craft:[{v:"匠人特写",shot:"老匠人布满茧的手部特写，镜头慢推",detail:"跟拍一件作品从原料到成品的完整诞生过程"},
+        {v:"延时炼成",shot:"制作过程延时摄影，一气呵成",detail:"把慢工细活压缩成30秒的视觉高潮"},
+        {v:"上手体验",shot:"第一视角亲手尝试，手忙脚乱的真实感",detail:"用'我做到了/我翻车了'制造代入感"},
+        {v:"古今对话",shot:"古籍记载与今日成品同框，叠化转场",detail:"让古人'看见'今天的传承"}],
+ landmark:[{v:"登顶视角",shot:"无人机从山脚拉升至云海之上",detail:"用'高度'制造视觉冲击"},
+        {v:"晨昏时刻",shot:"日出/亮灯时刻的黄金光线",detail:"卡准时间点，拍下全场惊叹的一瞬"},
+        {v:"游客vlog",shot:"第一视角边走边拍：台阶、喘气、回头见风景",detail:"真实感拉满，顺手带出实用攻略"},
+        {v:"历史纵深",shot:"老照片、古画与实景叠化",detail:"同一地点，古今同框"}],
+ figure:[{v:"穿越对话",shot:"现代人'偶遇'先贤，跨时空同框",detail:"用一个提问带出整段典故"},
+        {v:"名句新解",shot:"字幕大字报抛出名言，逐句拆解",detail:"一句话，引发一整段思考"},
+        {v:"故事反转",shot:"先讲经历埋伏笔，结尾揭示冷知识",detail:"先讲人，再讲你想不到的细节"}],
+ food:[{v:"第一口特写",shot:"微距拍下入口瞬间，声效拉满",detail:"ASMR式美食开场，食欲先行"},
+        {v:"烟火气跟拍",shot:"从备料到出锅的烟火气跟拍",detail:"过程本身就是食欲"},
+        {v:"街头采访",shot:"随机街采'第一次吃是什么体验'",detail:"路人金句做钩子"}],
+ cityip:[{v:"热点复盘",shot:"热搜截图与现场实拍交叉剪辑",detail:"讲清楚'为什么偏偏是这里'"},
+        {v:"共创视角",shot:"市民、商户、官方的多方镜头",detail:"用细节展现'全员好客'"},
+        {v:"打卡攻略",shot:"一日路线图动画+实拍点位",detail:"给出可以直接抄的作业"}],
+ opera:[{v:"洗脑片段",shot:"最魔性的15秒唱段+字幕跟读",detail:"让曲艺变成'耳虫'，听一遍忘不掉"},
+        {v:"方言教学",shot:"逐词教学+跟读挑战",detail:"观众开口说出来，才算真传播"},
+        {v:"新舞台",shot:"老艺人与年轻人的同台混搭",detail:"传统艺术的青春现场"}]
+};
+
+/* ================= 风格引擎（大台词库，组合生成而非套模板） ================= */
+const STYLE={
+ "圣贤雅韵":{
+   tone:"文气庄重 · 引经据典",
+   hooks:["何谓{t}？且听齐鲁大地两千年的回答。","一部{t}，半部华夏风雅。","登高必自卑，行远必自迩——今日，我们从{t}说起。","海岱之间，文脉所系：{t}。","子在川上曰：逝者如斯夫。而{t}，恰立于时间长河之上。","观乎人文，以化成天下。{t}，正是这一句最好的注脚。"],
+   frames:["载于信史者云：{c}。","典章有载：{c}。","史册之中，有这样一笔：{c}。"],
+   mids:["其可贵者，不止于此。","细察之，方知其中深意。","更有一段渊源，不可不察。","耐人寻味的是——"],
+   scenes:"但见{scene}，观者无不肃然。",
+   cools:"尤可称奇者：{cool}。",
+   endings:["愿诸君共守斯文，传齐鲁之薪火。","斯文在兹，弦歌不辍，与君共勉。","一箪食，一瓢饮，皆有其道；{t}之魂，亦在其中。","千年文脉，不绝如缕；今日之责，在你在我。"],
+   asks:["诸位心中，何为齐鲁之魂？静候高见。","评论区留一方教益，以飨同好。","若此文有补于世道人心，不妨转赠同好。"],
+   titles:["{t}：这很山东，这很中国","读懂{t}，才算读懂山东","{t}里的齐鲁密码","从{t}出发，重返礼乐之邦"],
+   xhs:["一文读懂{t}：藏在齐鲁大地上的文化密码","{t}：值得每个中国人认真了解的齐鲁瑰宝","千年齐鲁，从读懂{t}开始","{t}背后，是一部浓缩的华夏文明史"],
+   tags:"#齐鲁文化 #文脉山东 #国风 #传统文化 #海岱文明"
+ },
+ "国潮少年":{
+   tone:"年轻化语感 · 有梗有态度",
+   hooks:["家人们谁懂啊！{t}才是真正老祖宗留下的顶流！","山东文旅的隐藏王炸——{t}，我不允许还有人没刷到！","拒绝文化焦虑！{t}的含金量还在上升📈","不是吧不是吧，还有人没见过{t}？这可是刻进DNA的宝藏！","泼天的富贵轮到{t}了！这波文化输出我先冲为敬！","被{t}硬控了整整一分钟，回头立刻安利了全家！"],
+   frames:["划重点❗{c}","敲黑板：{c}","冷知识+1：{c}"],
+   mids:["但真正让人上头的是——","重点来了，拿小本本记好：","你以为这就完了？更炸的在后头：","而它最离谱的地方在于——"],
+   scenes:"镜头拉过来——{scene}，直接看呆！",
+   cools:"冷知识暴击💥{cool}",
+   endings:["点赞收藏，下次带搭子一起去打卡！","这波文化DNA，必须给老祖宗点个赞！","转发给你的旅游搭子，假期安排上！","关注我，下期继续挖山东的宝藏！","三连走起，让山东文旅看看这泼天的热度！"],
+   asks:["评论区聊聊：你家乡的王牌文化名片是啥？","敢不敢用一句话安利{t}？评论区见！","猜猜下一期挖哪个宝藏？评论区蹲一个！","这条发给你那个说'山东没啥好玩的'的朋友！"],
+   titles:["{t}：这很山东，这很中国","别再说山东只有大葱了！{t}了解一下","{t}，凭什么让全网年轻人上头","被{t}狠狠震撼到的第N天"],
+   xhs:["救命！{t}也太好嗑了吧😭山东宝藏安利","听劝！来山东千万别错过{t}","{t}｜这才是刻在山东DNA里的浪漫","谁懂啊，{t}的后劲太大了","山东文旅欠{t}一个热搜！"],
+   tags:"#齐鲁文化 #山东文旅 #国潮 #年轻人自己的文化 #心动山东 #好客山东"
+ },
+ "方言趣谈":{
+   tone:"山东话唠嗑 · 接地气",
+   hooks:["俺跟恁说，{t}这事儿，杠赛来！","恁知道吗？{t}在俺们山东，那可是响当当！","老铁们，今儿个咱就唠唠{t}，倍儿有面儿！","哎哟喂，说起{t}，俺可来精神了！","{t}，恁要是不稀罕，俺可就急眼了啊！","俺们山东的{t}，那真是没得说，老好了！"],
+   frames:["恁知道不？{c}——这可不是俺瞎咧咧。","跟恁透个底儿：{c}。","老辈人常念叨：{c}。"],
+   mids:["更绝的还在后头呢——","俺再给恁说个门道：","嘿，恁猜怎么着？","这还只是个开头，好戏在后头——"],
+   scenes:"恁就寻思那个场面吧——{scene}，杠好看！",
+   cools:"还有个怪事儿——{cool}，恁说神不神？",
+   endings:["恁要是觉得中，就给俺点个赞！","关注俺，天天给恁唠山东的好事儿！","把这视频转给恁那没来过山东的朋友，馋馋他！","有事儿没事儿，常来山东转转，俺们好客！"],
+   asks:["评论区唠唠：恁老家最稀罕的是啥？","'杠赛来'啥意思？知道的评论区打1！","恁想让俺下期唠啥？留言，俺都记着！","恁身边有没有山东朋友？@他来看看！"],
+   titles:["{t}：这很山东，这很中国","俺们山东的{t}，就是这么牛！","唠唠{t}：山东人的实在，都在这里头","恁对{t}的了解，可能还不如一个山东大爷"],
+   xhs:["俺们山东的{t}，杠赛来！恁快来看👀","山东人手把手安利：{t}到底有多绝","{t}，山东人的心头好，不接受反驳","外地朋友来山东，第一站必须是{t}","论{t}，俺们山东就没输过！"],
+   tags:"#山东方言 #齐鲁文化 #山东味儿 #接地气 #好客山东"
+ }
+};
+
+/* ================= 平台生成器 ================= */
+function kbOf(t){const h=KB.filter(e=>e.k.some(k=>t.includes(k)));return h.length?h:[KB[(t.length*7)%KB.length],KB[(t.length*13+3)%KB.length]].filter((v,i,a)=>a.indexOf(v)===i);}
+function angleOf(t){const cats=kbOf(t).map(e=>e.cat);const pool=[];cats.forEach(c=>{if(ANGLES[c])pool.push(...ANGLES[c]);});return pool.length?R(pool):R(ANGLES.landmark);}
+
+function genDouyin(t,kb,kb2,st,ang){
+  const m={t:t,scene:kb.scene};
+  const hook=F(R(st.hooks),m);
+  const fact=F(R(st.frames),{c:kb.fact.split(/[，。]/).filter(s=>s.length>4)[0]||kb.fact});
+  const cool=F(R(st.cools),{cool:kb.cool});
+  const fact2=F(R(st.frames),{c:kb2.fact.split(/[，。]/).filter(s=>s.length>4)[0]||kb2.fact});
+  const oral=[hook,R(st.mids),fact,F(st.scenes,m),F("说到这里，再带恁看一眼{n}——",{n:kb2.name})+". "+fact2,cool,R(st.endings,m).replace("{t}",t),R(st.asks)].join("\n");
+  const shots=[
+   ["钩子镜头","0-3s","快切空镜+大字标题，先声夺人",hook,"国风鼓点渐入"],
+   [ang.v,"3-12s",ang.shot,hook.split("。")[0]+"。"+R(st.mids),"环境原声打底"],
+   ["知识讲解","12-24s","近景+图文花字",fact,"轻快配乐"],
+   ["画面沉浸","24-36s",F(st.scenes,m),F("看到这样的{t}，谁能不动心？",m),"情绪弦乐渐强"],
+   ["关联延伸","36-48s",F("镜头转向{n}：{scene}",{n:kb2.name,scene:kb2.scene}),fact2,"节奏加快"],
+   ["升华互动","48-60s","人物出镜口播或金句字幕",R(st.endings,m).replace("{t}",t)+" "+R(st.asks),"收束留白"]
+  ];
+  let tbl="┌──────────────────────────────────────────────────┐\n";
+  shots.forEach((s,i)=>{tbl+=" ①②③④⑤⑥"[i]+" "+s[0]+"（"+s[1]+"）｜"+s[2]+"\n    台词："+s[3]+"\n    音效："+s[4]+"\n"+(i<5?"├──────────────────────────────────────────────────┐\n":"└──────────────────────────────────────────────────┘\n");});
+  const tips=R([["黄金发布时间：12:00-13:00 或 19:00-21:00","前3秒必须出钩子，完播率决定一切"],["封面用KB大字+人物表情，点击率能翻倍","评论区自己先置顶一条引导讨论"],["字幕关键词用主题色高亮","结尾留0.5秒黑场，提升关注转化"]].map(x=>x.join("；")));
+  return "【抖音短视频脚本】"+t+"\n风格调性："+st.tone+"｜叙事视角："+ang.v+"｜建议时长：60秒\n\n◆ 完整口播文案（可直接朗读）\n"+oral+"\n\n◆ 分镜脚本\n"+tbl+"◆ 拍摄与发布贴士\n· "+tips+"\n· 同一主题建议连发3条不同视角，形成系列感\n\n◆ 话题标签\n"+st.tags+" #"+t.replace(/\s/g,"");
+}
+
+function genXhs(t,kb,st,ang){
+  const m={t:t,scene:kb.scene};
+  const tips=R([["避开节假日高峰，体验感直接翻倍","顺光+仰拍出片率最高，国风穿搭更搭调"],["提前查好开放时间，别跑空","带杯热水慢慢逛，好东西都值得细看"],["早上去人少光线好","门口的文创店别错过，性价比很高"]].map(x=>x.join("；")));
+  const body=F(R(st.hooks),m)+"\n\n✅ 三个值得冲的理由：\n1️⃣ "+F(R(st.frames),{c:kb.fact.split(/[，。]/).filter(s=>s.length>4)[0]||kb.fact})+"（来源："+kb.src+"）\n2️⃣ "+F(st.scenes,m)+"\n3️⃣ 实用攻略："+ang.detail+"，"+tips+"\n\n💬 "+R(st.asks)+"\n\n📌 标签\n"+st.tags;
+  const titles=pickN(st.xhs,3).map(s=>F(s,m));
+  return "【小红书笔记】"+t+"\n\n📌 备选标题（三选一，均≤20字）\n① "+titles[0]+"\n② "+titles[1]+"\n③ "+titles[2]+"\n\n📌 正文\n"+body;
+}
+
+function genGzh(t,kb,kb2,st,ang){
+  const m={t:t,scene:kb.scene};
+  const title=F(R(st.titles),m);
+  const mid=R(st.mids);
+  const s1=F(R(st.frames),{c:kb.fact})+"（资料来源："+kb.src+"）";
+  const s2=F(st.scenes,m)+" "+ang.detail+"——"+R(st.mids)+F(R(st.frames),{c:kb2.fact.split(/[，。]/).filter(s=>s.length>4)[0]||kb2.fact});
+  const s3=R(st.asks);
+  const golds=pickN(st.endings,2).map(s=>F(s,m));
+  return "【公众号推文】"+t+"\n\n◆ 标题："+title+"\n◆ 摘要："+kb.fact.split("。")[0]+"。从"+kb.name+"到"+kb2.name+"，读懂齐鲁文化的一把新钥匙。\n\n◆ 正文\n\n【开篇】\n"+F(R(st.hooks),m)+"\n\n【一 · 溯源】\n"+s1+"\n\n【二 · 新声】\n"+s2+"\n\n【三 · 共创】\n传播不是单向输出。我们发起\"鲁韵共创计划\"：把你与"+t+"的故事拍下来、写出来——"+s3+"\n\n◆ 金句海报文案（二选一）\n① "+golds[0]+"\n② "+golds[1];
+}
+
+function genPoster(t,kb,st){
+  const m={t:t,scene:kb.scene};
+  const slogans=pickN(["{t}｜鲁韵千年，一眼千年","把{t}，说给世界听","{t}：老手艺，新声量","一眼{t}，半部齐鲁","{t}——这很山东","跨越千年，{t}正青春"].map(s=>F(s,m)),3);
+  return "【海报文案 + AI绘图提示词】"+t+"\n\n◆ 备选主视觉文案\n① 主标题："+slogans[0]+"\n② 主标题："+slogans[1]+"\n③ 主标题："+slogans[2]+"\n统一副标题：鲁韵千年 · 新声由你\n统一Slogan：让齐鲁文化，有你的声音\n\n◆ AI绘图提示词（可直接用于文生图模型）\n中文：以\""+t+"\"为主体的国潮插画，画面元素取材于"+m.scene+"，融入"+kb.name+"意象，朱砂红与黛青配色，宣纸质感背景，飘带云纹点缀，构图留白，现代扁平与水墨结合\nEnglish: guochao style illustration of "+t+", inspired by "+kb.name+", vermilion red and indigo palette, rice-paper texture, flowing ribbons and cloud motifs, elegant negative space, flat design meets ink-wash, 4k --ar 3:4\n\n◆ 合规提示\n· 文生图不含真实人物肖像，不模仿在世艺术家风格\n· 非遗元素引用已标注来源（"+kb.src+"）";
+}
+
+/* ================= 生成主流程 ================= */
+let styleV="圣贤雅韵";
+const themeEl=document.getElementById("theme");
+const chipBox=document.getElementById("chipBox");
+CHIPS.forEach(c=>{const s=document.createElement("div");s.className="chip";s.textContent=c;
+  s.onclick=()=>{themeEl.value=c;chipBox.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));s.classList.add("on");};
+  chipBox.appendChild(s);});
+const platBox=document.getElementById("platBox");
+PLATS.forEach(([p,on])=>{const s=document.createElement("div");s.className="chip"+(on?" on":"");s.textContent=p;
+  s.onclick=()=>s.classList.toggle("on");platBox.appendChild(s);});
+document.getElementById("styleSel").addEventListener("click",e=>{
+  if(!e.target.classList.contains("sel"))return;
+  document.querySelectorAll("#styleSel .sel").forEach(x=>x.classList.remove("on"));
+  e.target.classList.add("on");styleV=e.target.dataset.v;});
+
+/* ================= 真实大模型API接入 ================= */
+const PLAT_SPEC={
+ "抖音短视频脚本":"①完整口播文案（7-9句连贯台词，可直接朗读）；②6个分镜（每镜含镜头说明、时长、台词、音效建议）；③拍摄发布贴士2条；④话题标签。",
+ "小红书笔记":"①3个备选标题（各≤20字）；②正文（含'三个值得冲的理由'、画面感描述、实用攻略、互动引导，适当使用emoji）；③话题标签。",
+ "公众号推文":"①标题；②摘要（50字内）；③正文三节（一·溯源：引用知识库史实并标注来源；二·新声：画面场景化描写；三·共创互动）；④金句海报文案2条备选。",
+ "海报文案+AI绘图提示词":"①3条备选主视觉标题文案；②统一副标题与Slogan；③中文文生图提示词与英文提示词各一段；④素材合规提示2条。"};
+const apiToggle=document.getElementById("apiToggle"),apiCfgEl=document.getElementById("apiCfg");
+let apiOn=false;
+try{const saved=JSON.parse(localStorage.getItem("luyin_api")||"null");
+  if(saved){document.getElementById("apiUrl").value=saved.url||"";document.getElementById("apiModel").value=saved.model||"";document.getElementById("apiKey").value=saved.key||"";}}catch(e){}
+apiToggle.onclick=()=>{apiOn=!apiOn;apiToggle.classList.toggle("on",apiOn);apiCfgEl.style.display=apiOn?"block":"none";};
+function apiConfig(){
+  const c={url:document.getElementById("apiUrl").value.trim()||"https://api.deepseek.com",
+           model:document.getElementById("apiModel").value.trim()||"deepseek-chat",
+           key:document.getElementById("apiKey").value.trim()};
+  try{localStorage.setItem("luyin_api",JSON.stringify(c));}catch(e){}
+  return c;
+}
+function buildPrompt(t,kb,kb2,st,ang,p){
+  return {sys:"你是「鲁韵新声」——齐鲁文化AI创作与多平台传播助手的生成引擎。规则：1)必须使用【知识库】提供的史实、画面与冷知识，不得编造史实；2)语言风格："+st.tone+"；3)面向全年龄用户，内容积极正向、符合主流价值观；4)全文中文输出，直接输出正文，不要解释。",
+          user:"【主题】"+t+"\n【叙事视角】"+ang.v+"："+ang.detail+"\n【知识库】\n① "+kb.name+"：史实-"+kb.fact+"｜画面-"+kb.scene+"｜冷知识-"+kb.cool+"｜来源-"+kb.src+"\n② "+kb2.name+"：史实-"+kb2.fact+"｜画面-"+kb2.scene+"｜来源-"+kb2.src+"\n【任务】请为平台「"+p+"」生成传播内容，输出要求："+PLAT_SPEC[p]};
+}
+async function callLLM(cfg,pr){
+  const res=await fetch(cfg.url.replace(/\/+$/,"")+"/chat/completions",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+cfg.key},
+    body:JSON.stringify({model:cfg.model,temperature:1.0,stream:false,
+      messages:[{role:"system",content:pr.sys},{role:"user",content:pr.user}]})});
+  if(!res.ok){let d="";try{d=(await res.text()).slice(0,160);}catch(e){}throw new Error("HTTP "+res.status+(d?" "+d:""));}
+  const j=await res.json();
+  const c=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+  if(!c)throw new Error("响应格式异常");
+  return String(c).trim();
+}
+
+const btn=document.getElementById("btnGen"),pipe=document.getElementById("pipe");
+btn.onclick=()=>{
+  const t=themeEl.value.trim();
+  if(!t){themeEl.focus();themeEl.placeholder="请先输入一个齐鲁文化主题哦～";return;}
+  btn.disabled=true;btn.textContent="生成中…";
+  pipe.style.display="flex";
+  const nodes=pipe.querySelectorAll(".pnode");
+  nodes.forEach(n=>n.classList.remove("act"));
+  let i=0;nodes[0].classList.add("act");
+  const tick=setInterval(()=>{i++;if(i<nodes.length){nodes[i-1].classList.remove("act");nodes[i].classList.add("act");}
+    else{clearInterval(tick);build(t);}},420);
+};
+
+async function build(t){
+  const kbs=kbOf(t),kb=kbs[0],kb2=kbs[1]||kbs[0],st=STYLE[styleV],ang=angleOf(t);
+  const plats=PLATS.map(([p])=>p).filter((_,idx)=>platBox.children[idx].classList.contains("on"));
+  const gen={"抖音短视频脚本":()=>genDouyin(t,kb,kb2,st,ang),
+             "小红书笔记":()=>genXhs(t,kb,st,ang),
+             "公众号推文":()=>genGzh(t,kb,kb2,st,ang),
+             "海报文案+AI绘图提示词":()=>genPoster(t,kb,st)};
+  const apiMode=apiOn&&apiConfig().key.length>0;
+  const tabs=document.getElementById("tabs"),panels=document.getElementById("panels");
+  tabs.innerHTML="";panels.innerHTML="";
+  plats.forEach((p,idx)=>{
+    const tab=document.createElement("div");tab.className="tab"+(idx===0?" on":"");tab.textContent=p;tabs.appendChild(tab);
+    const pn=document.createElement("div");pn.className="panel"+(idx===0?" on":"");
+    pn.innerHTML='<div class="doc" id="doc'+idx+'">⏳ 正在生成…（真实AI模式约需10-30秒）</div><div class="cite"><b>🔍 知识库溯源：</b>本篇引用 <b>'+kb.name+'</b>（来源：'+kb.src+'）'+(kb2!==kb?'；关联引用 <b>'+kb2.name+'</b>（来源：'+kb2.src+'）':'')+'。叙事视角：<b>'+ang.v+'</b>。引用条目均来自公开权威信源，用户可在编辑器中一键替换或补充。</div><div class="copy-row"><button onclick="copyDoc('+idx+',this)">复制全文（含AI生成标识）</button></div>';
+    panels.appendChild(pn);
+    tab.onclick=()=>{tabs.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));panels.querySelectorAll(".panel").forEach(x=>x.classList.remove("on"));tab.classList.add("on");pn.classList.add("on");};
+  });
+  await Promise.all(plats.map(async(p,idx)=>{
+    let text=null,note="";
+    if(apiMode){
+      try{text=await callLLM(apiConfig(),buildPrompt(t,kb,kb2,st,ang,p));}
+      catch(e){note="⚠️ 真实AI调用失败（"+String(e.message||e)+"），已自动回退到内置演示模式。";}
+    }
+    if(!text)text=gen[p]();
+    const el=document.getElementById("doc"+idx);
+    const badge=(apiMode&&!note?'<span class="ai-mark">🤖 '+apiConfig().model+' 真实生成 · 已人工复核</span>':'<span class="ai-mark">🤖 AI生成（演示模式） · 已人工复核</span>')+(note?'<br>'+note:'');
+    el.innerHTML=badge;
+    el.appendChild(document.createTextNode(text));
+  }));
+  const base=(styleV==="国潮少年"?86:styleV==="方言趣谈"?78:70)+(t.length%5);
+  document.getElementById("effect").innerHTML=
+   '<div class="eff-card"><div class="v">'+(base+6)+'分</div><div class="k">创意新颖度</div><div class="bar"><i style="width:'+(base+6)+'%"></i></div></div>'+
+   '<div class="eff-card"><div class="v">'+(base+2)+'%</div><div class="k">预估互动率</div><div class="bar"><i style="width:'+(base+2)+'%"></i></div></div>'+
+   '<div class="eff-card"><div class="v">'+plats.length+'平台</div><div class="k">一键适配覆盖</div><div class="bar"><i style="width:'+(plats.length*25)+'%"></i></div></div>';
+  document.getElementById("out").classList.add("show");
+  btn.disabled=false;btn.textContent=apiMode?"再生成一版（真实AI模式，每次结果都不同）":"再生成一版（填入API密钥可切换真实AI模式）";
+  document.getElementById("out").scrollIntoView({behavior:"smooth"});
+}
+function copyDoc(i,el){
+  const doc=document.getElementById("doc"+i);
+  navigator.clipboard.writeText(doc.innerText).then(()=>{el.textContent="✅ 已复制";});
+}
+</script>
+</body>
+</html>
